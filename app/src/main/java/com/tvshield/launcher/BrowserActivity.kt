@@ -78,7 +78,7 @@ class BrowserActivity : AppCompatActivity(), RemoteCommandListener {
         setupBackHandling()
         setupToolbar()
 
-        val initialTarget = resolveInitialUrl(intent)
+        val initialTarget = resolveInitialUrl(intent) ?: getString(R.string.default_home_url)
         createNewTab(initialTarget, switchToTab = true)
         showHint("Cursor ON • Long-press BACK or MENU for toolbar")
     }
