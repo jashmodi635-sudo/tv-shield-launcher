@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TV Shield Remote</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #141923;
+    --surface-2: #1c2433;
+    --border: #263147;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.16);
+    --green: #34d399;
+    --red: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 12px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .dot.off { background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .status-pill {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .url-bar {
+    display: flex;
+    gap: 8px;
+  }
+  .url-bar input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    outline: none;
+    user-select: text;
+  }
+  .url-bar input:focus { border-color: var(--accent); }
+  button {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:active {
+    transform: scale(0.95);
+    background: var(--surface-2);
+    border-color: var(--accent);
+  }
+  .btn-accent {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    padding: 0 18px;
+  }
+  .trackpad {
+    background: linear-gradient(145deg, #131926 0%, #0f141e 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    height: 210px;
+    position: relative;
+    touch-action: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(148, 163, 184, 0.45);
+    font-size: 13px;
+    letter-spacing: 0.4px;
+  }
+  .trackpad::after {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border-radius: 14px;
+    border: 1px dashed rgba(56, 189, 248, 0.15);
+    pointer-events: none;
+  }
+  .trackpad-label { text-align: center; pointer-events: none; line-height: 1.6; }
+  .scroll-bar {
+    position: absolute;
+    right: 14px;
+    top: 20px;
+    bottom: 20px;
+    width: 30px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(56, 189, 248, 0.15);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 10px;
+    color: rgba(148,163,184,0.65);
+  }
+  .dpad-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 68px);
+    grid-template-rows: repeat(3, 60px);
+    gap: 8px;
+  }
+  .dpad .empty { visibility: hidden; }
+  .dpad button {
+    border-radius: 16px;
+    font-size: 18px;
+    background: var(--surface);
+  }
+  .dpad .ok-btn {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .row {
+    display: grid;
+    gap: 8px;
+  }
+  .row-4 { grid-template-columns: repeat(4, 1fr); }
+  .row-4 button {
+    padding: 13px 6px;
+    font-size: 13px;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .row-4 button span.icon { font-size: 17px; }
+  .shield-on {
+    border-color: var(--green) !important;
+    color: var(--green) !important;
+    background: rgba(52, 211, 153, 0.12) !important;
+  }
+  .shield-off {
+    border-color: var(--red) !important;
+    color: var(--red) !important;
+    background: rgba(248, 113, 113, 0.12) !important;
+  }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+  .toast.show { opacity: 1; }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span id="dot" class="dot"></span>
+      <span>TV Shield Remote</span>
+    </div>
+    <span id="status" class="status-pill">Connecting…</span>
+  </header>
+
+  <form class="url-bar" onsubmit="sendText(event)">
+    <input id="textInput" type="text" placeholder="Type text, search, or URL…" autocomplete="off" autocapitalize="none" autocorrect="off">
+    <button type="submit" class="btn-accent">Go</button>
+  </form>
+
+  <div id="trackpad" class="trackpad">
+    <div class="trackpad-label">
+      <strong>TRACKPAD</strong><br>
+      Drag to move cursor • Tap to click<br>
+      2-finger drag to scroll
+    </div>
+    <div id="scrollZone" class="scroll-bar">
+      <span>▲</span>
+      <span>SCR</span>
+      <span>▼</span>
+    </div>
+  </div>
+
+  <div class="dpad-wrap">
+    <div class="dpad">
+      <div class="empty"></div>
+      <button onclick="cmd('key', {code:'UP'})" aria-label="Up">▲</button>
+      <div class="empty"></div>
+      <button onclick="cmd('key', {code:'LEFT'})" aria-label="Left">◀</button>
+      <button class="ok-btn" onclick="cmd('key', {code:'OK'})" aria-label="OK">OK</button>
+      <button onclick="cmd('key', {code:'RIGHT'})" aria-label="Right">▶</button>
+      <div class="empty"></div>
+      <button onclick="cmd('key', {code:'DOWN'})" aria-label="Down">▼</button>
+      <div class="empty"></div>
+    </div>
+  </div>
+
+  <div class="row row-4">
+    <button onclick="cmd('key', {code:'BACK'})"><span class="icon">↩</span>Back</button>
+    <button onclick="cmd('key', {code:'HOME'})"><span class="icon">⌂</span>Home</button>
+    <button onclick="cmd('key', {code:'MENU'})"><span class="icon">☰</span>Menu</button>
+    <button onclick="cmd('action', {name:'BROWSER'})"><span class="icon">🌐</span>Browser</button>
+  </div>
+
+  <div class="row row-4">
+    <button onclick="cmd('action', {name:'PLAY_PAUSE'})"><span class="icon">⏯</span>Play</button>
+    <button onclick="cmd('action', {name:'RELOAD'})"><span class="icon">⟳</span>Reload</button>
+    <button id="shieldBtn" class="shield-on" onclick="toggleShields()"><span class="icon">🛡</span>Shields</button>
+    <button onclick="cmd('action', {name:'CURSOR'})"><span class="icon">⌖</span>Cursor</button>
+  </div>
+
+  <div id="hint" class="hint">Connected locally over Wi-Fi • No cloud or tracking</div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const statusEl = document.getElementById('status');
+const dotEl = document.getElementById('dot');
+const shieldBtn = document.getElementById('shieldBtn');
+const toastEl = document.getElementById('toast');
+let toastTimer;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+}
+
+async function cmd(type, payload = {}) {
+  try {
+    const res = await fetch('/api/' + type, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      dotEl.classList.remove('off');
+      if (typeof data.shields === 'boolean') updateShieldBtn(data.shields);
+      if (data.screen) statusEl.textContent = data.screen;
+      return data;
+    }
+  } catch (e) {
+    dotEl.classList.add('off');
+    statusEl.textContent = 'Offline';
+  }
+  return null;
+}
+
+function updateShieldBtn(on) {
+  shieldBtn.classList.toggle('shield-on', on);
+  shieldBtn.classList.toggle('shield-off', !on);
+  shieldBtn.innerHTML = `<span class="icon">🛡</span>${on ? 'ON' : 'OFF'}`;
+}
+
+async function toggleShields() {
+  const data = await cmd('action', { name: 'SHIELDS' });
+  if (data && typeof data.shields === 'boolean') {
+    showToast('Shields ' + (data.shields ? 'enabled' : 'disabled'));
+  }
+}
+
+async function sendText(e) {
+  e.preventDefault();
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const data = await cmd('text', { value: text });
+  if (data) {
+    input.value = '';
+    input.blur();
+    showToast('Sent to TV');
+  }
+}
+
+// Trackpad pointer & scroll handling
+const pad = document.getElementById('trackpad');
+const scrollZone = document.getElementById('scrollZone');
+let lastX = 0, lastY = 0, startX = 0, startY = 0, startTime = 0;
+let movedDist = 0, pendingDx = 0, pendingDy = 0, pendingScroll = 0;
+let isDragging = false, isScrolling = false, lastTwoY = 0;
+
+setInterval(() => {
+  if (Math.abs(pendingDx) >= 1 || Math.abs(pendingDy) >= 1) {
+    const dx = Math.round(pendingDx), dy = Math.round(pendingDy);
+    pendingDx = 0; pendingDy = 0;
+    cmd('cursor', { dx, dy });
+  }
+  if (Math.abs(pendingScroll) >= 2) {
+    const dy = Math.round(pendingScroll);
+    pendingScroll = 0;
+    cmd('scroll', { dy });
+  }
+}, 40);
+
+scrollZone.addEventListener('touchstart', (e) => {
+  e.stopPropagation();
+  isScrolling = true;
+  lastY = e.touches[0].clientY;
+}, { passive: false });
+
+scrollZone.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!isScrolling) return;
+  const y = e.touches[0].clientY;
+  pendingScroll += (lastY - y) * 2.2;
+  lastY = y;
+}, { passive: false });
+
+scrollZone.addEventListener('touchend', (e) => {
+  e.stopPropagation();
+  isScrolling = false;
+});
+
+pad.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 2) {
+    lastTwoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    isDragging = false;
+    return;
+  }
+  const t = e.touches[0];
+  isDragging = true;
+  startX = lastX = t.clientX;
+  startY = lastY = t.clientY;
+  startTime = Date.now();
+  movedDist = 0;
+}, { passive: false });
+
+pad.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (e.touches.length === 2) {
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    pendingScroll += (lastTwoY - midY) * 2.4;
+    lastTwoY = midY;
+    return;
+  }
+  if (!isDragging) return;
+  const t = e.touches[0];
+  const dx = t.clientX - lastX;
+  const dy = t.clientY - lastY;
+  lastX = t.clientX;
+  lastY = t.clientY;
+  movedDist += Math.hypot(dx, dy);
+  pendingDx += dx * 2.0;
+  pendingDy += dy * 2.0;
+}, { passive: false });
+
+pad.addEventListener('touchend', (e) => {
+  if (isDragging && movedDist < 10 && (Date.now() - startTime) < 280) {
+    cmd('click', {});
+  }
+  if (e.touches.length === 0) isDragging = false;
+});
+
+// Initial status poll
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/status');
+    if (res.ok) {
+      const data = await res.json();
+      dotEl.classList.remove('off');
+      statusEl.textContent = data.screen || 'Connected';
+      if (typeof data.shields === 'boolean') updateShieldBtn(data.shields);
+    }
+  } catch (e) {
+    dotEl.classList.add('off');
+    statusEl.textContent = 'Offline';
+  }
+}
+pollStatus();
+setInterval(pollStatus, 4000);
+</script>
+</body>
+</html>

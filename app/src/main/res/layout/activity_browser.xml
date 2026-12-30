@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/browserRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_primary">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- Collapsible Browser Toolbar -->
+        <LinearLayout
+            android:id="@+id/browserToolbar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:background="@color/bg_secondary"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
+
+            <ImageButton
+                android:id="@+id/btnNavBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Back"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_back" />
+
+            <ImageButton
+                android:id="@+id/btnNavForward"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Forward"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_forward" />
+
+            <ImageButton
+                android:id="@+id/btnNavReload"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Reload"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_reload" />
+
+            <EditText
+                android:id="@+id/etUrlBar"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/top_bar_btn_bg"
+                android:hint="Enter URL or search…"
+                android:imeOptions="actionGo"
+                android:importantForAutofill="no"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="14sp" />
+
+            <LinearLayout
+                android:id="@+id/btnShieldToggle"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp">
+
+                <ImageView
+                    android:id="@+id/ivShieldIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="Shields"
+                    android:src="@drawable/ic_shield" />
+
+                <TextView
+                    android:id="@+id/tvBlockedCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="0"
+                    android:textColor="@color/shield_green"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnCursorToggle"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Toggle Mouse Cursor"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_cursor" />
+
+            <LinearLayout
+                android:id="@+id/btnTabs"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="Tabs"
+                    android:src="@drawable/ic_tabs" />
+
+                <TextView
+                    android:id="@+id/tvTabCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="1"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnRemoteQrBrowser"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Phone Remote QR"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_remote" />
+
+            <ImageButton
+                android:id="@+id/btnBrowserMenu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Browser Manager"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_menu" />
+
+            <ImageButton
+                android:id="@+id/btnGoHome"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/top_bar_btn_bg"
+                android:contentDescription="Home"
+                android:padding="9dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_home" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="100"
+            android:progressTint="@color/accent"
+            android:visibility="gone"
+            tools:progress="60"
+            tools:visibility="visible" />
+
+        <!-- WebView host container (allows swapping tabs smoothly) -->
+        <FrameLayout
+            android:id="@+id/webViewContainer"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="#000000" />
+    </LinearLayout>
+
+    <!-- Fullscreen HTML5 video container -->
+    <FrameLayout
+        android:id="@+id/fullscreenContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:visibility="gone" />
+
+    <!-- Virtual Mouse Cursor overlay -->
+    <com.tvshield.launcher.browser.VirtualCursorView
+        android:id="@+id/virtualCursor"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false" />
+
+    <!-- Subtle transient hint pill -->
+    <TextView
+        android:id="@+id/tvBrowserHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/dialog_bg"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:visibility="gone"
+        tools:text="Cursor mode ON • Long-press BACK for toolbar"
+        tools:visibility="visible" />
+
+</FrameLayout>
